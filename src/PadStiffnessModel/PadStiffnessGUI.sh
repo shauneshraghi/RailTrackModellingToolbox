@@ -5,4 +5,4 @@ SCRIPTPATH=$(dirname "$SCRIPT")
 
 cd $SCRIPTPATH
 
-python pad_stiffness_model_gui.py
+../python.sh pad_stiffness_model_gui.py

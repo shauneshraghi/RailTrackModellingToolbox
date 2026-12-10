@@ -5,4 +5,4 @@ SCRIPTPATH=$(dirname "$SCRIPT")
 
 cd $SCRIPTPATH
 
-python railtracktoolboxLauncher.py
+../python.sh railtracktoolboxLauncher.py

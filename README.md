@@ -75,7 +75,7 @@ The code was developed to run in a CAELinux 2020 Lite (http://www.caelinux.com) 
 The toolbox requires the following software installed on the system to run:
 1. Code_Aster with MFront support (tested version 14.6)
 2. Salome-Meca 2019 
-3. Python 2.7 with PyQT5, pyperclip and numpy libraries
+3. Python 3.8 or later with PyQt5, pyperclip, numpy, scipy and matplotlib (tested with Python 3.12; see requirements.txt)
 
 ## Getting Started
 
@@ -100,6 +100,16 @@ If you decide to install "from scratch", you will need to have first a working i
 > cd PathToToolBox
 > 
 > ./setup.sh
+
+### Python environment
+
+The GUIs and the semi-analytical model run on Python 3 (tested with 3.12). Create a virtual environment in the repository root:
+
+> python3.12 -m venv .venv
+>
+> .venv/bin/pip install -r requirements.txt
+
+The launcher scripts (`*GUI.sh`, `RailTrackToolboxLauncher.sh`) start Python through `src/python.sh`, which uses the first of `$PYTHON`, `.venv`, `python3.12`, `python3` and `python` that has these packages. The finite element models still need Code_Aster 14.6 and Salome-Meca 2019 at the paths in the run scripts. If `xterm` is not installed, the toolbox launcher starts each model directly instead of in a new terminal. On a Wayland desktop (including WSLg) `python.sh` sets `QT_QPA_PLATFORM=wayland;xcb`, because the pip PyQt5 `xcb` plugin needs `libxcb-icccm`, `libxcb-keysyms` and `libxkbcommon-x11`.
 
 
 Once installed, the best way to start using the model is to use the GUI provided for each model. Part of the documentation describes the steps to follow in order to run a simulation with the selected model.

@@ -8,4 +8,4 @@ SCRIPTPATH=$(dirname "$SCRIPT")
 
 cd $SCRIPTPATH
 
-python impulse_model_gui.py
+../python.sh impulse_model_gui.py

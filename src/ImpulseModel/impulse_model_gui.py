@@ -33,7 +33,7 @@ class ImpulseModelGUI(QMainWindow):
 
          #get selected material 1 & 2
 		self.currentMaterial1 = str(self.padMaterial1.currentText())
- 		self.currentMaterial2 = str(self.padMaterial2.currentText())
+		self.currentMaterial2 = str(self.padMaterial2.currentText())
 		# Set the value of the density and poisson ratio
 		# and Update value when material is changed
 		self.DisplayMX1(self.currentMaterial1)
@@ -139,10 +139,10 @@ class ImpulseModelGUI(QMainWindow):
 		
 		if (material == 1):
 			mx = self.padMaterial1.currentText()
-   			mx_type = 'mx1'
+			mx_type = 'mx1'
 		if (material == 2):
 			mx = self.padMaterial2.currentText()
-   			mx_type = 'mx2'
+			mx_type = 'mx2'
 		# Moving the material1 properties files in WD
 		# E1
 		src = os.path.join(self.materialspath, mx)

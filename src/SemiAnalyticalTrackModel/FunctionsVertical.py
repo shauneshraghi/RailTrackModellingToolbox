@@ -6,7 +6,7 @@ Created on Thu Sep  9 14:56:18 2021
 """
 
 
-import scipy as sp
+import scipy.linalg
 import numpy as np
 import matplotlib
 import matplotlib.pyplot as plt
@@ -30,7 +30,7 @@ def runSimu(Name, Freq, RailPadStiffness, SleeperTF):
     
     # Angular frequencies and square values
 
-    allw = Freq*2*sp.pi
+    allw = Freq*2*np.pi
     allw2 = allw**2
     
     # Rail Parameters
@@ -100,11 +100,11 @@ def runSimu(Name, Freq, RailPadStiffness, SleeperTF):
         e1 = (kn1**2 + C1)/(4*kn1**3 + 2*C2*kn1)
         e2 = (kn2**2 + C1)/(4*kn2**3 + 2*C2*kn2)
         
-        alpha = -1j*(e1*sp.exp(-1j*kn1*dx) + e2*sp.exp(-1j*kn2*dx))/GAK
+        alpha = -1j*(e1*np.exp(-1j*kn1*dx) + e2*np.exp(-1j*kn2*dx))/GAK
     
         return alpha
         
-    vareceptance = sp.vectorize(areceptance, excluded=['kn1', 'kn2', 'omega', 'EI', 'GAK', 'rI', 'mr'])
+    vareceptance = np.vectorize(areceptance, excluded=['kn1', 'kn2', 'omega', 'EI', 'GAK', 'rI', 'mr'])
     
     
     dsleep = np.array(np.hsplit(dsleep, len(SleepPos)))
@@ -135,7 +135,7 @@ def runSimu(Name, Freq, RailPadStiffness, SleeperTF):
     tmp = 1/Kp + SleeperTF
     Tmp = np.repeat(tmp[:,np.newaxis], len(SleepPos), axis=1)
     TMP = np.repeat(Tmp[:,:,np.newaxis], len(SleepPos), axis=2)
-    EYE = np.repeat(sp.eye(len(SleepPos))[np.newaxis,:,:], len(Freq), axis=0)
+    EYE = np.repeat(np.eye(len(SleepPos))[np.newaxis,:,:], len(Freq), axis=0)
     aMat = EYE + aVec/TMP
 
         
@@ -153,15 +153,15 @@ def runSimu(Name, Freq, RailPadStiffness, SleeperTF):
     """ new for frequency dependent rail pads"""
     allf = Freq
     
-    aF0 = sp.zeros((len(SleepPos), len(allf)), dtype=complex) # alphas for force on sleeper
-    dx0 = abs(SleepPos-sp.repeat(xF0, len(SleepPos))) # postion difference between sleepers and excitation point
+    aF0 = np.zeros((len(SleepPos), len(allf)), dtype=complex) # alphas for force on sleeper
+    dx0 = abs(SleepPos-np.repeat(xF0, len(SleepPos))) # postion difference between sleepers and excitation point
     
-    aMat = sp.zeros((len(SleepPos), len(SleepPos), len(allf)), dtype=complex) # alphas for all sleepers
-    dsleep = abs(sp.repeat(SleepPos, len(SleepPos))-sp.tile(SleepPos, len(SleepPos))) # postion difference between all sleepers 
+    aMat = np.zeros((len(SleepPos), len(SleepPos), len(allf)), dtype=complex) # alphas for all sleepers
+    dsleep = abs(np.repeat(SleepPos, len(SleepPos))-np.tile(SleepPos, len(SleepPos))) # postion difference between all sleepers 
     
     for i, f in enumerate(allf):
         
-        w = 2*sp.pi*f
+        w = 2*np.pi*f
         
         Sp = Kp[i]
         
@@ -170,7 +170,7 @@ def runSimu(Name, Freq, RailPadStiffness, SleeperTF):
         aVec = vareceptance(dsleep[:], kn1[i], kn2[i], w, EI, GAK, rI, mr)
         aVec *= 1/(1/Sp + SleeperTF[i])
         
-        aMat[:, :, i] = sp.eye(len(SleepPos)) + sp.hsplit(aVec, len(SleepPos)) 
+        aMat[:, :, i] = np.eye(len(SleepPos)) + np.hsplit(aVec, len(SleepPos)) 
     
     
     
@@ -181,14 +181,14 @@ def runSimu(Name, Freq, RailPadStiffness, SleeperTF):
             
     # Receptance computation at sleeper positions
     
-    R = sp.zeros((len(SleepPos), len(allf)), dtype=complex)
-    Fj = sp.zeros((len(SleepPos), len(allf)), dtype=complex)
+    R = np.zeros((len(SleepPos), len(allf)), dtype=complex)
+    Fj = np.zeros((len(SleepPos), len(allf)), dtype=complex)
     
     for i, f in enumerate(allf):
         
         Sp = Kp[i]
         
-        R[:, i] = sp.linalg.solve(aMat[:, :, i], aF0[:, i])
+        R[:, i] = scipy.linalg.solve(aMat[:, :, i], aF0[:, i])
         Fj[:,i] = R[:, i]/(1/Sp + SleeperTF[i])  
         
         
@@ -206,7 +206,7 @@ def runSimu(Name, Freq, RailPadStiffness, SleeperTF):
     
     # virtual sensor locations for TDR calculations according to ISO standard
     # around 40m span starting in the middle of the track, in between sleepers
-    positionTDR = sp.array([0,0.15,0.30,0.45,0.6,0.75,0.9,1.05,1.2,1.35,1.5,1.8,2.1,2.4,3,3.6,\
+    positionTDR = np.array([0,0.15,0.30,0.45,0.6,0.75,0.9,1.05,1.2,1.35,1.5,1.8,2.1,2.4,3,3.6,\
                             4.2,4.8,6,7.2,9.6,12,14.4,18,21.6,25.2,28.8,32.4,39.6])+60.3
         
     
@@ -219,16 +219,16 @@ def runSimu(Name, Freq, RailPadStiffness, SleeperTF):
         if i == len(positionTDR)-1:
             dx.append(x-positionTDR[i-1])
     
-    dp0 = abs(positionTDR-sp.repeat(xF0, len(positionTDR)))
-    dps0 = abs(sp.tile(sp.array([positionTDR]).transpose(), (1, len(SleepPos)))-\
-               sp.tile(SleepPos, (len(positionTDR), 1)))
+    dp0 = abs(positionTDR-np.repeat(xF0, len(positionTDR)))
+    dps0 = abs(np.tile(np.array([positionTDR]).transpose(), (1, len(SleepPos)))-\
+               np.tile(SleepPos, (len(positionTDR), 1)))
     
-    mob = sp.zeros((len(Freq), len(positionTDR)), dtype=complex) # mobility (speed TF)
-    acc = sp.zeros((len(Freq), len(positionTDR)), dtype=complex) # accelerance (acceleration TF)
+    mob = np.zeros((len(Freq), len(positionTDR)), dtype=complex) # mobility (speed TF)
+    acc = np.zeros((len(Freq), len(positionTDR)), dtype=complex) # accelerance (acceleration TF)
     
     for i, f in enumerate(Freq):         
-        alphas = -1j*(e1[i]*sp.exp(-1j*kn1[i]*dps0[:]) + e2[i]*sp.exp(-1j*kn2[i]*dps0[:]))/GAK
-        mob[i, :] = 1j*allw[i]*(vareceptance(dp0[:], kn1[i], kn2[i], allw[i], EI, GAK, rI, mr) - sp.dot(alphas, Fj[:, i]))
+        alphas = -1j*(e1[i]*np.exp(-1j*kn1[i]*dps0[:]) + e2[i]*np.exp(-1j*kn2[i]*dps0[:]))/GAK
+        mob[i, :] = 1j*allw[i]*(vareceptance(dp0[:], kn1[i], kn2[i], allw[i], EI, GAK, rI, mr) - np.dot(alphas, Fj[:, i]))
         acc[i, :] = 1j*allw[i]*mob[i, :]
         
     print("Mobility done")
@@ -244,7 +244,7 @@ def runSimu(Name, Freq, RailPadStiffness, SleeperTF):
         
         for j, x in enumerate(dx):
             mobSum += (abs(mob[i, j])**2/abs(mob[i,0])**2)*x
-        TDR.append(10*sp.log10(sp.exp(1))/mobSum)
+        TDR.append(10*np.emath.log10(np.exp(1))/mobSum)
         
     print("TDR done")
     
@@ -265,17 +265,17 @@ def runSimu(Name, Freq, RailPadStiffness, SleeperTF):
         else:
             rstep.append((p-positionTDR[q-1])/2 + (positionTDR[q+1]-p)/2)
         
-    dS = rwidth*sp.array(rstep)
+    dS = rwidth*np.array(rstep)
     
-    pRail = sp.zeros((len(positionTDR), len(Freq)), dtype=complex)
+    pRail = np.zeros((len(positionTDR), len(Freq)), dtype=complex)
     k0 = allw/343
                     
     for q, x in enumerate(yRail):
             
-        rRail = sp.sqrt(d**2+x**2)
-        pRail[q, :] = 1j*Freq*rho0*dS[q]*sp.exp(-1j*k0*rRail)*mob[:,q]/rRail
+        rRail = np.emath.sqrt(d**2+x**2)
+        pRail[q, :] = 1j*Freq*rho0*dS[q]*np.exp(-1j*k0*rRail)*mob[:,q]/rRail
             
-    pTotal = pRail[0] + 2*sp.sum(pRail[1:], axis=0) # behind + in front of excitation
+    pTotal = pRail[0] + 2*np.sum(pRail[1:], axis=0) # behind + in front of excitation
     pdB = 20*np.log10(abs(pTotal)/20e-6)
     
     

@@ -1,6 +1,6 @@
 
 
-import scipy as sp
+import numpy as np
 import scipy.linalg as alg
 
 
@@ -30,7 +30,7 @@ h = 21e-2
 Ie = h*(16*h**2*a*b+4*h**2*b**2+4*h**2*a**2+3*a**4+6*a**2*b**2+6*a**3*b+6*a*b**3+3*b**4)/(144*(a+b))
 
 I = (Ie+Ic)/2 # Average second moment of area
-I = sp.sqrt(Ie*Ic) # Geometrical average second moment of area
+I = np.emath.sqrt(Ie*Ic) # Geometrical average second moment of area
 I = Ic
 
 EI = E*I*(1+1j*n)
@@ -47,16 +47,16 @@ F = 1
 def GenerateTF(allf, BallastStiffness):
     
     if isinstance(BallastStiffness, complex): 
-        S = sp.ones(len(allf))*BallastStiffness
+        S = np.ones(len(allf))*BallastStiffness
     else:
         S = BallastStiffness
         
-    allw = 2*sp.pi*allf
+    allw = 2*np.pi*allf
     allw2 = allw**2
     
-    alls = sp.zeros(len(allf), dtype=complex)
-    alla = sp.zeros(len(allf), dtype=complex)
-    allb = sp.zeros(len(allf), dtype=complex)
+    alls = np.zeros(len(allf), dtype=complex)
+    alla = np.zeros(len(allf), dtype=complex)
+    allb = np.zeros(len(allf), dtype=complex)
     
     for i, f in enumerate(allf):
         
@@ -71,14 +71,14 @@ def GenerateTF(allf, BallastStiffness):
     
     
     dis = alla**2 - 4*allb
-    sqd = sp.sqrt(dis)
+    sqd = np.emath.sqrt(dis)
     l1 = (-alla-sqd)/2
     l2 = (-alla+sqd)/2
     
-    k1 = -sp.sqrt(l1)
-    k2 = +sp.sqrt(l1)
-    k3 = -sp.sqrt(l2)
-    k4 = +sp.sqrt(l2)
+    k1 = -np.emath.sqrt(l1)
+    k2 = +np.emath.sqrt(l1)
+    k3 = -np.emath.sqrt(l2)
+    k4 = +np.emath.sqrt(l2)
     
     kn1 = []
     kn2 = []
@@ -87,13 +87,13 @@ def GenerateTF(allf, BallastStiffness):
             
         kn = []
         for k in [k1[i], k2[i], k3[i], k4[i]]:
-            if sp.imag(k) < 0:
+            if np.imag(k) < 0:
                 kn.append(k)
         kn1.append(kn[0])
         kn2.append(kn[1])
         
-    kn1 = sp.array(kn1)
-    kn2 = sp.array(kn2)
+    kn1 = np.array(kn1)
+    kn2 = np.array(kn2)
     
     phi1 = 1j*kn1*GAK/(rI*allw2 - GAK - EI*kn1**2)
     phi2 = 1j*kn2*GAK/(rI*allw2 - GAK - EI*kn2**2)
@@ -104,26 +104,26 @@ def GenerateTF(allf, BallastStiffness):
     Kmphi1 = 1j*kn1-phi1
     Kmphi2 = 1j*kn2-phi2
     
-    expm1yF = sp.exp(-1j*kn1*yF)
-    expm2yF = sp.exp(-1j*kn2*yF)
+    expm1yF = np.exp(-1j*kn1*yF)
+    expm2yF = np.exp(-1j*kn2*yF)
     
-    expp1yF = sp.exp(1j*kn1*yF)
-    expp2yF = sp.exp(1j*kn2*yF)
+    expp1yF = np.exp(1j*kn1*yF)
+    expp2yF = np.exp(1j*kn2*yF)
     
-    expm1Ly = sp.exp(-1j*kn1*(L-yF))
-    expm2Ly = sp.exp(-1j*kn2*(L-yF))
+    expm1Ly = np.exp(-1j*kn1*(L-yF))
+    expm2Ly = np.exp(-1j*kn2*(L-yF))
     
-    expp1Ly = sp.exp(1j*kn1*(L-yF))
-    expp2Ly = sp.exp(1j*kn2*(L-yF))
+    expp1Ly = np.exp(1j*kn1*(L-yF))
+    expp2Ly = np.exp(1j*kn2*(L-yF))
     
     phiK1 = 1j*phi1*kn1
     phiK2 = 1j*phi2*kn2
     
-    TF = sp.zeros(len(allf), dtype=complex)
+    TF = np.zeros(len(allf), dtype=complex)
     
     for i, f in enumerate(allf):
     
-        M = sp.zeros((8,8), dtype=complex)
+        M = np.zeros((8,8), dtype=complex)
         
         M[0,0] = Kmphi1[i]*expm1yF[i]    #
         M[0,1] = Kmphi2[i]*expm2yF[i]    # Shear force = 0 at y = -yF

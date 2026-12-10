@@ -5,5 +5,5 @@ SCRIPTPATH=$(dirname "$SCRIPT")
 
 cd $SCRIPTPATH
 
-python3 GUI_vertical.py	
+../python.sh GUI_vertical.py	
  
