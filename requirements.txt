@@ -1,0 +1,7 @@
+# Python packages for the toolbox GUIs and the semi-analytical model.
+# Tested with Python 3.12.14 and the versions below. Code_Aster and Salome-Meca bring their own Python.
+PyQt5==5.15.11
+pyperclip==1.11.0
+numpy==2.5.5
+scipy==1.18.1
+matplotlib==3.11.2

@@ -34,7 +34,7 @@ class PadStiffnessModelGUI(QMainWindow):
 
          #get selected material 1 & 2
 		self.currentMaterial1 = str(self.padMaterial1.currentText())
- 		self.currentMaterial2 = str(self.padMaterial2.currentText())
+		self.currentMaterial2 = str(self.padMaterial2.currentText())
 		# Set the value of the density and poisson ratio
 		# and Update value when material is changed
 		self.DisplayMX1(self.currentMaterial1)
@@ -168,10 +168,10 @@ class PadStiffnessModelGUI(QMainWindow):
 		
 		if (material == 1):
 			mx = self.padMaterial1.currentText()
-   			mx_type = 'hard'
+			mx_type = 'hard'
 		if (material == 2):
 			mx = self.padMaterial2.currentText()
-   			mx_type = 'soft'
+			mx_type = 'soft'
 		# Moving the material1 properties files in WD
 		# E1
 		src = os.path.join(self.materialspath, mx)

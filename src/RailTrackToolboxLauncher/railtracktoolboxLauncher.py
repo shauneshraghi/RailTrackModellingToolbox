@@ -1,4 +1,4 @@
-#!/usr/bin/python
+#!/usr/bin/env python3
 from PyQt5.QtWidgets import QDialog, QApplication, QMainWindow, QMessageBox, QLabel, QPushButton
 from PyQt5.uic import loadUi
 import os
@@ -14,7 +14,8 @@ class LauncherGUI(QMainWindow):
 		uiFilePath=os.path.join(self.filepath,'RailTrackToolboxLauncher.ui')
 		loadUi(uiFilePath, self)
 		self.srcpath=os.path.abspath(os.path.join(self.filepath, os.pardir))
-		self.termcmd="xterm -hold -e"
+		# run each model in its own xterm when available, else directly in the background
+		self.termcmd="xterm -hold -e" if shutil.which("xterm") else ""
 		self.salome_path="/opt/SalomeMeca/appli_V2019_univ/salome"
   
          # Signals & slots

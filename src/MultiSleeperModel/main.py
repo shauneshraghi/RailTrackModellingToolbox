@@ -748,7 +748,7 @@ class MultiSleeperModelGUI(QMainWindow):
 			print('[' + date_time + '] Running simulation: ' + simu['name'] + ' ...')
 			code = mod.RunSimulation(simu)
 			if code != 0:
-				if isinstance(code, str) or isinstance(code, unicode):
+				if isinstance(code, str):
 					print(simu['name'] + " did not run properly. The error message is:\n" + code)
 				elif isinstance(code, int):
 					print(simu['name'] + " did not run properly. Check out Code_Aster message files. Exit code: " + str(code))

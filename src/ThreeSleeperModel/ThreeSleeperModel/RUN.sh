@@ -9,7 +9,7 @@ messagesDir=./messages/
 TERMCMD="xterm -e"
 TERMCMDHOLD="xterm -hold  -e"
 ASRUNPATH=/opt/SalomeMeca/V2019_univ/tools/Code_aster_frontend-20190/bin/as_run
-PYTHONPATH=python
+PYTHONCMD=../../python.sh
 SALOMEPATH=/opt/SalomeMeca/appli_V2019_univ/salome
 
 #########################################################################################
@@ -297,7 +297,7 @@ if [ $computeAcoustic == "True" ]; then
  #tail -n+3 power_b4.txt >> power_concat.txt
  
  # Pickle all pressure data into one file, compute Lw, write it on top of power_concat.txt
- $PYTHONPATH ./finalPostPro.py 
+ $PYTHONCMD ./finalPostPro.py 
 fi
 
 #########################################################################################
