@@ -9,7 +9,7 @@ messagesDir=./messages/
 TERMCMD="xterm -e"
 TERMCMDHOLD="xterm -hold  -e"
 ASRUNPATH=/opt/SalomeMeca/V2019_univ/tools/Code_aster_frontend-20190/bin/as_run
-PYTHONCMD=../../python.sh
+PYTHONCMD="$(dirname "$(realpath "$0")")/../../python.sh"
 SALOMEPATH=/opt/SalomeMeca/appli_V2019_univ/salome
 
 #########################################################################################
